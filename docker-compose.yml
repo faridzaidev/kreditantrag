@@ -4,6 +4,7 @@ services:
     environment:
       POSTGRES_DB: kreditantrag
       POSTGRES_USER: kreditantrag
+      # Local demo only; a real deployment takes credentials from a secret store.
       POSTGRES_PASSWORD: kreditantrag
     ports:
       - "5432:5432"
@@ -12,3 +13,29 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://postgres:5432/kreditantrag
+      DB_USERNAME: kreditantrag
+      DB_PASSWORD: kreditantrag
+    ports:
+      - "8081:8080"   # Swagger UI at http://localhost:8081/swagger-ui.html
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy

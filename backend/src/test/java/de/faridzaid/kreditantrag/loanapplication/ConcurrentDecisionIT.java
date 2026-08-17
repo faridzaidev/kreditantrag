@@ -30,7 +30,8 @@ import org.springframework.test.context.jdbc.Sql;
  * entity or Hibernate's optimistic lock must turn it into a 409, and its history entry must be
  * rolled back.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "spring.liquibase.contexts=schema")
 @ActiveProfiles("demo")
 @Import(TestcontainersConfiguration.class)
 @Sql(statements = "TRUNCATE status_history, loan_application")

@@ -1,0 +1,4 @@
+spring:
+  liquibase:
+    # Adds the fictitious demo applications (changeset 004).
+    contexts: schema,demo

@@ -11,12 +11,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
 /**
- * Full application against PostgreSQL in Testcontainers, demo profile without demo data.
+ * Full application against PostgreSQL in Testcontainers, demo profile without the demo data
+ * (so tests can count what they created).
  * Tables are emptied before each test so tests do not depend on each other.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest
+@SpringBootTest(properties = "spring.liquibase.contexts=schema")
 @AutoConfigureMockMvc
 @ActiveProfiles("demo")
 @Import(TestcontainersConfiguration.class)

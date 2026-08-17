@@ -1,0 +1,59 @@
+databaseChangeLog:
+  # Fictitious applications for the demo profile only; never runs without the "demo" context.
+  - changeSet:
+      id: 004-demo-data
+      author: farid.zaid
+      context: demo
+      changes:
+        # Numbers come from the sequence, so applications created later cannot collide with them.
+        - sql:
+            sql: >
+              INSERT INTO loan_application (id, application_number, applicant_name, amount, term_months, purpose,
+                                            status, created_by, created_at, updated_at, version)
+              SELECT id::uuid, 'KA-2026-' || lpad(nextval('loan_application_number_seq')::text, 6, '0'),
+                     applicant_name, amount, term_months, purpose, status, created_by,
+                     created_at::timestamptz, updated_at::timestamptz, version
+              FROM (VALUES
+                ('d0000000-0000-0000-0000-000000000001', 'Max Mustermann',         15000.00,  48, 'VEHICLE',         'DRAFT',     'clerk',   '2026-01-12 09:15:00+01', '2026-01-12 09:15:00+01', 0),
+                ('d0000000-0000-0000-0000-000000000002', 'Erika Mustermann',      320000.00, 300, 'REAL_ESTATE',     'SUBMITTED', 'clerk',   '2026-01-19 10:30:00+01', '2026-01-19 11:00:00+01', 1),
+                ('d0000000-0000-0000-0000-000000000003', 'Otto Normalverbraucher', 45000.00,  60, 'WORKING_CAPITAL', 'IN_REVIEW', 'clerk',   '2026-02-02 08:45:00+01', '2026-02-03 14:20:00+01', 2),
+                ('d0000000-0000-0000-0000-000000000004', 'Lieschen Müller',        12500.50,  36, 'OTHER',           'APPROVED',  'clerk',   '2026-02-09 13:00:00+01', '2026-02-11 16:05:00+01', 3),
+                ('d0000000-0000-0000-0000-000000000005', 'Hans Beispiel',         780000.00, 360, 'REAL_ESTATE',     'REJECTED',  'clerk',   '2026-02-16 11:10:00+01', '2026-02-18 09:40:00+01', 3),
+                ('d0000000-0000-0000-0000-000000000006', 'Klara Musterfrau',       28000.00,  72, 'VEHICLE',         'SUBMITTED', 'manager', '2026-03-02 09:00:00+01', '2026-03-02 09:30:00+01', 1),
+                ('d0000000-0000-0000-0000-000000000007', 'Paul Platzhalter',       95000.00, 120, 'WORKING_CAPITAL', 'IN_REVIEW', 'clerk',   '2026-03-09 15:25:00+01', '2026-03-10 10:00:00+01', 2),
+                ('d0000000-0000-0000-0000-000000000008', 'Frieda Fiktiv',           5000.00,   6, 'OTHER',           'DRAFT',     'manager', '2026-03-16 12:00:00+01', '2026-03-16 12:00:00+01', 0)
+              ) AS demo (id, applicant_name, amount, term_months, purpose, status, created_by, created_at, updated_at, version)
+              ORDER BY created_at
+        - sql:
+            sql: >
+              INSERT INTO status_history (id, loan_application_id, from_status, to_status, changed_by, changed_at, comment)
+              SELECT gen_random_uuid(), loan_application_id::uuid, from_status, to_status, changed_by,
+                     changed_at::timestamptz, comment
+              FROM (VALUES
+                ('d0000000-0000-0000-0000-000000000001', NULL,        'DRAFT',     'clerk',    '2026-01-12 09:15:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000002', NULL,        'DRAFT',     'clerk',    '2026-01-19 10:30:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000002', 'DRAFT',     'SUBMITTED', 'clerk',    '2026-01-19 11:00:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000003', NULL,        'DRAFT',     'clerk',    '2026-02-02 08:45:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000003', 'DRAFT',     'SUBMITTED', 'clerk',    '2026-02-02 09:10:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000003', 'SUBMITTED', 'IN_REVIEW', 'approver', '2026-02-03 14:20:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000004', NULL,        'DRAFT',     'clerk',    '2026-02-09 13:00:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000004', 'DRAFT',     'SUBMITTED', 'clerk',    '2026-02-09 13:30:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000004', 'SUBMITTED', 'IN_REVIEW', 'approver', '2026-02-10 10:00:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000004', 'IN_REVIEW', 'APPROVED',  'approver', '2026-02-11 16:05:00+01', 'Bonität und Sicherheiten ausreichend'),
+                ('d0000000-0000-0000-0000-000000000005', NULL,        'DRAFT',     'clerk',    '2026-02-16 11:10:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000005', 'DRAFT',     'SUBMITTED', 'clerk',    '2026-02-16 11:45:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000005', 'SUBMITTED', 'IN_REVIEW', 'manager',  '2026-02-17 08:30:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000005', 'IN_REVIEW', 'REJECTED',  'manager',  '2026-02-18 09:40:00+01', 'Einkommensnachweise fehlen'),
+                ('d0000000-0000-0000-0000-000000000006', NULL,        'DRAFT',     'manager',  '2026-03-02 09:00:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000006', 'DRAFT',     'SUBMITTED', 'manager',  '2026-03-02 09:30:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000007', NULL,        'DRAFT',     'clerk',    '2026-03-09 15:25:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000007', 'DRAFT',     'SUBMITTED', 'clerk',    '2026-03-09 16:00:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000007', 'SUBMITTED', 'IN_REVIEW', 'approver', '2026-03-10 10:00:00+01', NULL),
+                ('d0000000-0000-0000-0000-000000000008', NULL,        'DRAFT',     'manager',  '2026-03-16 12:00:00+01', NULL)
+              ) AS demo (loan_application_id, from_status, to_status, changed_by, changed_at, comment)
+      rollback:
+        # The sequence is not reset; gaps in application numbers are harmless.
+        - sql:
+            sql: >
+              DELETE FROM status_history WHERE loan_application_id::text LIKE 'd0000000-0000-0000-0000-%';
+              DELETE FROM loan_application WHERE id::text LIKE 'd0000000-0000-0000-0000-%';

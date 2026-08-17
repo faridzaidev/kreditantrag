@@ -19,7 +19,7 @@ class SchemaMigrationIT {
     JdbcTemplate jdbc;
 
     @Test
-    void liquibaseAppliesAllSchemaChangesets() {
+    void liquibaseAppliesSchemaChangesetsButNotDemoDataOutsideDemoContext() {
         var ids = jdbc.queryForList("SELECT id FROM databasechangelog ORDER BY orderexecuted", String.class);
 
         assertThat(ids).containsExactly(
