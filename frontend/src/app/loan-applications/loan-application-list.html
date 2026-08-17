@@ -1,0 +1,66 @@
+<section class="card" aria-labelledby="list-title">
+  <div class="card-header">
+    <h2 id="list-title">Kreditanträge</h2>
+    <div class="field inline">
+      <label for="status-filter">Status</label>
+      <select id="status-filter" #filter (change)="filterBy(filter.value)">
+        <option value="">Alle</option>
+        @for (entry of statuses; track entry[0]) {
+          <option [value]="entry[0]">{{ entry[1] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (error(); as error) {
+    <div class="alert alert-error" role="alert">
+      {{ error.message }}
+      <button type="button" (click)="reload()">Erneut versuchen</button>
+    </div>
+  } @else if (loading() && !result()) {
+    <p class="muted" role="status">Anträge werden geladen …</p>
+  } @else if (result(); as result) {
+    @if (result.content.length === 0) {
+      <p class="muted" role="status">Keine Anträge gefunden.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Antragsnummer</th>
+            <th scope="col">Antragsteller/in</th>
+            <th scope="col" class="number">Betrag</th>
+            <th scope="col" class="number">Laufzeit</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (application of result.content; track application.id) {
+            <tr [class.selected]="application.id === selectedId()"
+                [attr.aria-current]="application.id === selectedId() ? 'true' : null">
+              <td>
+                <button type="button" class="link" (click)="selected.emit(application.id)">
+                  {{ application.applicationNumber }}
+                </button>
+              </td>
+              <td>{{ application.applicantName }}</td>
+              <td class="number">{{ application.amount | currency: 'EUR' }}</td>
+              <td class="number">{{ application.termMonths }} Monate</td>
+              <td><app-status-badge [status]="application.status" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <nav class="pagination" aria-label="Seitennavigation">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 0 || loading()">
+          Zurück
+        </button>
+        <span>Seite {{ result.page + 1 }} von {{ result.totalPages }} ({{ result.totalElements }} Anträge)</span>
+        <button type="button" (click)="goToPage(page() + 1)"
+                [disabled]="page() + 1 >= result.totalPages || loading()">
+          Weiter
+        </button>
+      </nav>
+    }
+  }
+</section>

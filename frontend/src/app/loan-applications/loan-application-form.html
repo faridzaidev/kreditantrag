@@ -1,0 +1,61 @@
+<section class="card" aria-labelledby="form-title">
+  <h2 id="form-title">
+    {{ application() ? 'Antrag ' + application()!.applicationNumber + ' bearbeiten' : 'Neuer Kreditantrag' }}
+  </h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="applicantName">Antragsteller/in</label>
+      <input id="applicantName" formControlName="applicantName" maxlength="120" required
+             aria-describedby="applicantName-error" [attr.aria-invalid]="showError('applicantName')" />
+      @if (showError('applicantName')) {
+        <p id="applicantName-error" class="field-error">Bitte geben Sie einen Namen mit 2 bis 120 Zeichen ein.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="amount">Betrag in EUR</label>
+      <input id="amount" type="number" formControlName="amount" min="1000" max="1000000" step="0.01" required
+             aria-describedby="amount-error" [attr.aria-invalid]="showError('amount')" />
+      @if (showError('amount')) {
+        <p id="amount-error" class="field-error">
+          Bitte geben Sie einen Betrag zwischen 1.000,00 € und 1.000.000,00 € mit höchstens zwei Nachkommastellen ein.
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="termMonths">Laufzeit in Monaten</label>
+      <input id="termMonths" type="number" formControlName="termMonths" min="6" max="360" step="1" required
+             aria-describedby="termMonths-error" [attr.aria-invalid]="showError('termMonths')" />
+      @if (showError('termMonths')) {
+        <p id="termMonths-error" class="field-error">Bitte geben Sie eine ganze Zahl zwischen 6 und 360 ein.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="purpose">Verwendungszweck</label>
+      <select id="purpose" formControlName="purpose" required
+              aria-describedby="purpose-error" [attr.aria-invalid]="showError('purpose')">
+        <option [ngValue]="null" disabled>Bitte wählen</option>
+        @for (entry of purposes; track entry[0]) {
+          <option [ngValue]="entry[0]">{{ entry[1] }}</option>
+        }
+      </select>
+      @if (showError('purpose')) {
+        <p id="purpose-error" class="field-error">Bitte wählen Sie einen Verwendungszweck.</p>
+      }
+    </div>
+
+    @if (error(); as error) {
+      <p class="alert alert-error" role="alert">{{ error.message }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ saving() ? 'Wird gespeichert …' : 'Speichern' }}
+      </button>
+      <button type="button" (click)="cancelled.emit()" [disabled]="saving()">Abbrechen</button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,90 @@
+<section class="card" aria-labelledby="detail-title" aria-busy="{{ loading() }}">
+  @if (error(); as error) {
+    <div class="alert alert-error" role="alert">
+      {{ error.message }}
+      @if (isStale()) {
+        <button type="button" (click)="reload()">Neu laden</button>
+      }
+    </div>
+  }
+
+  @if (loading() && !application()) {
+    <p class="muted" role="status">Antrag wird geladen …</p>
+  } @else if (application(); as application) {
+    <div class="card-header">
+      <h2 id="detail-title">Antrag {{ application.applicationNumber }}</h2>
+      <app-status-badge [status]="application.status" />
+    </div>
+
+    <dl class="details">
+      <dt>Antragsteller/in</dt>
+      <dd>{{ application.applicantName }}</dd>
+      <dt>Betrag</dt>
+      <dd>{{ application.amount | currency: 'EUR' }}</dd>
+      <dt>Laufzeit</dt>
+      <dd>{{ application.termMonths }} Monate</dd>
+      <dt>Verwendungszweck</dt>
+      <dd>{{ purposeLabels[application.purpose] }}</dd>
+      <dt>Erstellt von</dt>
+      <dd>{{ application.createdBy }}</dd>
+      <dt>Erstellt am</dt>
+      <dd>{{ application.createdAt | date: 'medium' }}</dd>
+      <dt>Zuletzt geändert</dt>
+      <dd>{{ application.updatedAt | date: 'medium' }}</dd>
+    </dl>
+
+    @if (application.editable || application.allowedActions.length > 0) {
+      <div class="actions" role="group" aria-label="Aktionen">
+        @if (application.editable) {
+          <button type="button" (click)="edit.emit(application)" [disabled]="busy()">Bearbeiten</button>
+        }
+        @for (action of application.allowedActions; track action) {
+          <button type="button" [class.primary]="action !== 'REJECT'" [class.danger]="action === 'REJECT'"
+                  (click)="startAction(action)" [disabled]="busy() || rejecting()">
+            {{ actionLabels[action] }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (rejecting()) {
+      <form class="reject" [formGroup]="rejectForm" (ngSubmit)="confirmReject()" novalidate>
+        <div class="field">
+          <label for="reject-comment">Begründung der Ablehnung (Pflichtfeld)</label>
+          <textarea id="reject-comment" rows="3" maxlength="500" formControlName="comment" required
+                    aria-describedby="reject-comment-error"
+                    [attr.aria-invalid]="comment.touched && comment.invalid"></textarea>
+          @if (comment.touched && comment.invalid) {
+            <p id="reject-comment-error" class="field-error">
+              Bitte geben Sie eine Begründung mit höchstens 500 Zeichen ein.
+            </p>
+          }
+        </div>
+        <div class="actions">
+          <button type="submit" class="danger" [disabled]="busy()">Ablehnung bestätigen</button>
+          <button type="button" (click)="cancelReject()" [disabled]="busy()">Abbrechen</button>
+        </div>
+      </form>
+    }
+
+    <h3>Statusverlauf</h3>
+    <ol class="history">
+      @for (entry of history(); track $index) {
+        <li>
+          <span class="history-time">{{ entry.changedAt | date: 'medium' }}</span>
+          <span>
+            @if (entry.fromStatus) {
+              {{ statusLabels[entry.fromStatus] }} → {{ statusLabels[entry.toStatus] }}
+            } @else {
+              Angelegt als {{ statusLabels[entry.toStatus] }}
+            }
+            durch {{ entry.changedBy }}
+          </span>
+          @if (entry.comment) {
+            <q class="history-comment">{{ entry.comment }}</q>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

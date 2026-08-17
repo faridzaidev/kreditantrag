@@ -1,0 +1,28 @@
+<section class="card login" aria-labelledby="login-title">
+  <h2 id="login-title">Anmelden</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="username">Benutzername</label>
+      <input id="username" formControlName="username" autocomplete="username" required
+             [attr.aria-invalid]="form.controls.username.touched && form.controls.username.invalid" />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <p class="field-error">Bitte geben Sie Ihren Benutzernamen ein.</p>
+      }
+    </div>
+    <div class="field">
+      <label for="password">Passwort</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" required
+             [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="field-error">Bitte geben Sie Ihr Passwort ein.</p>
+      }
+    </div>
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+    <button type="submit" class="primary" [disabled]="loading()">
+      {{ loading() ? 'Anmeldung läuft …' : 'Anmelden' }}
+    </button>
+  </form>
+  <p class="hint">Demo-Benutzer: <code>clerk</code>, <code>approver</code>, <code>manager</code> – Passwort jeweils <code>demo</code>.</p>
+</section>

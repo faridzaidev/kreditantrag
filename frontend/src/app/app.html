@@ -1,0 +1,39 @@
+<header class="app-header">
+  <h1>Kreditantrag</h1>
+  <p class="demo-note">Demo-Projekt mit fiktiven Daten</p>
+  @if (auth.user(); as user) {
+    <div class="user">
+      <span>Angemeldet als <strong>{{ user.username }}</strong> ({{ user.roles.join(', ') }})</span>
+      <button type="button" (click)="logout()">Abmelden</button>
+    </div>
+  }
+</header>
+
+<main>
+  @if (auth.user()) {
+    <div class="workspace">
+      <div>
+        @if (auth.isClerk()) {
+          <button type="button" class="primary new" (click)="panel.set({ kind: 'create' })">Neuer Antrag</button>
+        }
+        <app-loan-application-list [selectedId]="selectedId()" (selected)="show($event)" />
+      </div>
+      <div>
+        @let current = panel();
+        @if (current.kind === 'create') {
+          <app-loan-application-form (saved)="saved($event)" (cancelled)="cancelForm()" />
+        } @else if (current.kind === 'edit') {
+          <app-loan-application-form [application]="current.application"
+                                     (saved)="saved($event)" (cancelled)="cancelForm()" />
+        } @else if (current.kind === 'detail') {
+          <app-loan-application-detail [id]="current.id" (changed)="refreshList()"
+                                       (edit)="panel.set({ kind: 'edit', application: $event })" />
+        } @else {
+          <p class="card muted">Wählen Sie einen Antrag aus der Liste aus.</p>
+        }
+      </div>
+    </div>
+  } @else {
+    <app-login />
+  }
+</main>
