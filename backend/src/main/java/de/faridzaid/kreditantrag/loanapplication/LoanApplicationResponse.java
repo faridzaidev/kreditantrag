@@ -1,7 +1,9 @@
 package de.faridzaid.kreditantrag.loanapplication;
 
 import java.math.BigDecimal;
+import de.faridzaid.kreditantrag.security.CurrentUser;
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 public record LoanApplicationResponse(
@@ -15,9 +17,12 @@ public record LoanApplicationResponse(
         String createdBy,
         Instant createdAt,
         Instant updatedAt,
-        long version) {
+        long version,
+        Set<WorkflowAction> allowedActions,
+        boolean editable) {
 
-    static LoanApplicationResponse from(LoanApplication application) {
+    /** {@code allowedActions} and {@code editable} depend on who asks. */
+    static LoanApplicationResponse from(LoanApplication application, CurrentUser user) {
         return new LoanApplicationResponse(
                 application.getId(),
                 application.getApplicationNumber(),
@@ -29,6 +34,8 @@ public record LoanApplicationResponse(
                 application.getCreatedBy(),
                 application.getCreatedAt(),
                 application.getUpdatedAt(),
-                application.getVersion());
+                application.getVersion(),
+                application.allowedActions(user),
+                application.isEditableBy(user));
     }
 }

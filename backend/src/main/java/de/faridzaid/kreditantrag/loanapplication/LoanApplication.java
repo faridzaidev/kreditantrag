@@ -3,6 +3,7 @@ package de.faridzaid.kreditantrag.loanapplication;
 import de.faridzaid.kreditantrag.common.BusinessException;
 import de.faridzaid.kreditantrag.common.ErrorCode;
 import de.faridzaid.kreditantrag.security.CurrentUser;
+import de.faridzaid.kreditantrag.security.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +15,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -113,19 +117,41 @@ public class LoanApplication {
         }
     }
 
+    /** The actions this user could run right now; lets the frontend show buttons without knowing the rules. */
+    public Set<WorkflowAction> allowedActions(CurrentUser user) {
+        var allowed = EnumSet.noneOf(WorkflowAction.class);
+        for (WorkflowAction action : WorkflowAction.values()) {
+            if (status.next(action).isPresent() && permissionDenial(action, user).isEmpty()) {
+                allowed.add(action);
+            }
+        }
+        return allowed;
+    }
+
+    public boolean isEditableBy(CurrentUser user) {
+        return status == LoanApplicationStatus.DRAFT && isCreator(user) && user.hasRole(Role.CLERK);
+    }
+
     private void checkPermission(WorkflowAction action, CurrentUser user) {
+        permissionDenial(action, user).ifPresent(denial -> {
+            throw denial;
+        });
+    }
+
+    private Optional<BusinessException> permissionDenial(WorkflowAction action, CurrentUser user) {
         if (!user.hasRole(action.requiredRole())) {
-            throw new BusinessException(ErrorCode.ACCESS_DENIED,
-                    "Action %s requires role %s.".formatted(action, action.requiredRole()));
+            return Optional.of(new BusinessException(ErrorCode.ACCESS_DENIED,
+                    "Action %s requires role %s.".formatted(action, action.requiredRole())));
         }
         if (action.creatorOnly() && !isCreator(user)) {
-            throw new BusinessException(ErrorCode.NOT_CREATOR,
-                    "Only the creator can run action %s.".formatted(action));
+            return Optional.of(new BusinessException(ErrorCode.NOT_CREATOR,
+                    "Only the creator can run action %s.".formatted(action)));
         }
         if (!action.creatorOnly() && isCreator(user)) {
-            throw new BusinessException(ErrorCode.FOUR_EYES_VIOLATION,
-                    "The creator of an application must not run action %s.".formatted(action));
+            return Optional.of(new BusinessException(ErrorCode.FOUR_EYES_VIOLATION,
+                    "The creator of an application must not run action %s.".formatted(action)));
         }
+        return Optional.empty();
     }
 
     /**

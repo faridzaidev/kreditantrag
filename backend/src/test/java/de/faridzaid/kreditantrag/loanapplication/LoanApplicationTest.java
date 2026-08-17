@@ -179,6 +179,33 @@ class LoanApplicationTest {
         assertThat(application.getApplicantName()).isEqualTo("Max Mustermann");
     }
 
+    @Test
+    void allowedActionsFollowRolesAndFourEyesPrinciple() {
+        var application = submittedBy(MANAGER);
+
+        assertThat(application.allowedActions(MANAGER)).isEmpty();
+        assertThat(application.allowedActions(CLERK)).isEmpty();
+        assertThat(application.allowedActions(APPROVER)).containsExactly(WorkflowAction.START_REVIEW);
+    }
+
+    @Test
+    void allowedActionsInReviewAreApproveAndReject() {
+        var application = inReviewCreatedBy(CLERK);
+
+        assertThat(application.allowedActions(APPROVER)).containsExactly(WorkflowAction.APPROVE, WorkflowAction.REJECT);
+        assertThat(application.allowedActions(MANAGER)).containsExactly(WorkflowAction.APPROVE, WorkflowAction.REJECT);
+    }
+
+    @Test
+    void onlyCreatorMaySubmitAndEditDraft() {
+        var application = draftBy(MANAGER);
+
+        assertThat(application.allowedActions(MANAGER)).containsExactly(WorkflowAction.SUBMIT);
+        assertThat(application.isEditableBy(MANAGER)).isTrue();
+        assertThat(application.allowedActions(CLERK)).isEmpty();
+        assertThat(application.isEditableBy(CLERK)).isFalse();
+    }
+
     private static LoanApplication draftBy(CurrentUser creator) {
         return LoanApplication.createDraft("KA-2026-000001", "Max Mustermann", new BigDecimal("15000.00"), 36,
                 LoanPurpose.VEHICLE, creator, NOW);

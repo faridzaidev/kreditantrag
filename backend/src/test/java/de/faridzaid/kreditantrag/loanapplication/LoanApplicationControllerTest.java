@@ -17,6 +17,7 @@ import de.faridzaid.kreditantrag.common.BusinessException;
 import de.faridzaid.kreditantrag.common.ErrorCode;
 import de.faridzaid.kreditantrag.security.CurrentUserProvider;
 import de.faridzaid.kreditantrag.security.DemoSecurityConfig;
+import de.faridzaid.kreditantrag.security.SecurityRules;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /** Request validation and the problem details format; the service is mocked. */
 @WebMvcTest(LoanApplicationController.class)
-@Import({DemoSecurityConfig.class, CurrentUserProvider.class})
+@Import({DemoSecurityConfig.class, SecurityRules.class, CurrentUserProvider.class})
 @ActiveProfiles("demo")
 @WithMockUser(username = "clerk", roles = "CLERK")
 class LoanApplicationControllerTest {
@@ -118,7 +119,7 @@ class LoanApplicationControllerTest {
 
     @Test
     void unknownApplicationReturnsNotFound() throws Exception {
-        when(service.get(ID)).thenThrow(new BusinessException(ErrorCode.NOT_FOUND, "Loan application not found."));
+        when(service.get(eq(ID), any())).thenThrow(new BusinessException(ErrorCode.NOT_FOUND, "Loan application not found."));
 
         mvc.perform(get(BASE + "/{id}", ID))
                 .andExpect(status().isNotFound())

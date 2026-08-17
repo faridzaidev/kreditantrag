@@ -41,12 +41,12 @@ public class LoanApplicationController {
             @RequestParam(required = false) LoanApplicationStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.list(status, page, size);
+        return service.list(status, page, size, currentUser.get());
     }
 
     @GetMapping("/{id}")
     public LoanApplicationResponse get(@PathVariable UUID id) {
-        return service.get(id);
+        return service.get(id, currentUser.get());
     }
 
     @PutMapping("/{id}")

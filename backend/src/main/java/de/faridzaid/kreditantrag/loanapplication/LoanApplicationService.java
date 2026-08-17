@@ -38,26 +38,26 @@ public class LoanApplicationService {
                 request.amount(), request.termMonths(), request.purpose(), user, now);
         applications.save(application);
         history.save(new StatusHistoryEntry(application.getId(), null, application.getStatus(), user.username(), now, null));
-        return LoanApplicationResponse.from(application);
+        return LoanApplicationResponse.from(application, user);
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<LoanApplicationResponse> list(LoanApplicationStatus status, int page, int size) {
+    public PageResponse<LoanApplicationResponse> list(LoanApplicationStatus status, int page, int size, CurrentUser user) {
         var pageable = PageRequest.of(page, size, NEWEST_FIRST);
         var result = status == null ? applications.findAll(pageable) : applications.findByStatus(status, pageable);
-        return PageResponse.from(result, LoanApplicationResponse::from);
+        return PageResponse.from(result, application -> LoanApplicationResponse.from(application, user));
     }
 
     @Transactional(readOnly = true)
-    public LoanApplicationResponse get(UUID id) {
-        return LoanApplicationResponse.from(load(id));
+    public LoanApplicationResponse get(UUID id, CurrentUser user) {
+        return LoanApplicationResponse.from(load(id), user);
     }
 
     public LoanApplicationResponse update(UUID id, UpdateLoanApplicationRequest request, CurrentUser user) {
         var application = load(id);
         application.updateDraft(request.applicantName(), request.amount(), request.termMonths(), request.purpose(),
                 request.version(), user, clock.instant());
-        return flushed(application);
+        return flushed(application, user);
     }
 
     public LoanApplicationResponse transition(UUID id, TransitionRequest request, CurrentUser user) {
@@ -69,7 +69,7 @@ public class LoanApplicationService {
         application.perform(request.action(), request.comment(), request.version(), user, now);
         history.save(new StatusHistoryEntry(application.getId(), from, application.getStatus(), user.username(), now,
                 blankToNull(request.comment())));
-        return flushed(application);
+        return flushed(application, user);
     }
 
     @Transactional(readOnly = true)
@@ -86,9 +86,9 @@ public class LoanApplicationService {
      * Hibernate increments the version only when it flushes. Flushing here lets the response carry
      * the new version and surfaces a concurrent update as an exception inside this method.
      */
-    private LoanApplicationResponse flushed(LoanApplication application) {
+    private LoanApplicationResponse flushed(LoanApplication application, CurrentUser user) {
         applications.flush();
-        return LoanApplicationResponse.from(application);
+        return LoanApplicationResponse.from(application, user);
     }
 
     private LoanApplication load(UUID id) {

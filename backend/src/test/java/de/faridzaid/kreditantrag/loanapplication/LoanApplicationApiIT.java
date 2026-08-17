@@ -25,6 +25,7 @@ class LoanApplicationApiIT {
     static final String BASE = "/api/v1/loan-applications";
     static final RequestPostProcessor CLERK = httpBasic("clerk", "demo");
     static final RequestPostProcessor APPROVER = httpBasic("approver", "demo");
+    static final RequestPostProcessor MANAGER = httpBasic("manager", "demo");
 
     @Autowired
     MockMvc mvc;
@@ -99,6 +100,52 @@ class LoanApplicationApiIT {
 
         mvc.perform(get(BASE).with(APPROVER))
                 .andExpect(jsonPath("$.totalElements").value(3));
+    }
+
+    @Test
+    void managerCannotApproveOwnApplication() throws Exception {
+        String id = create(MANAGER, "Max Mustermann", "50000.00");
+        transition(id, MANAGER, "SUBMIT", null, 0);
+
+        mvc.perform(get(BASE + "/{id}", id).with(MANAGER))
+                .andExpect(jsonPath("$.allowedActions", hasSize(0)));
+        mvc.perform(post(BASE + "/{id}/transitions", id).with(MANAGER).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"action": "START_REVIEW", "version": 1}
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FOUR_EYES_VIOLATION"));
+
+        transition(id, APPROVER, "START_REVIEW", null, 1);
+        mvc.perform(post(BASE + "/{id}/transitions", id).with(MANAGER).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"action": "APPROVE", "version": 2}
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FOUR_EYES_VIOLATION"));
+    }
+
+    @Test
+    void responseContainsAllowedActionsForTheCurrentUser() throws Exception {
+        String id = create(CLERK, "Max Mustermann", "15000.00");
+
+        mvc.perform(get(BASE + "/{id}", id).with(CLERK))
+                .andExpect(jsonPath("$.allowedActions[0]").value("SUBMIT"))
+                .andExpect(jsonPath("$.editable").value(true));
+        mvc.perform(get(BASE + "/{id}", id).with(APPROVER))
+                .andExpect(jsonPath("$.allowedActions", hasSize(0)))
+                .andExpect(jsonPath("$.editable").value(false));
+    }
+
+    @Test
+    void missingRejectCommentWinsOverUnknownId() throws Exception {
+        mvc.perform(post(BASE + "/{id}/transitions", "00000000-0000-0000-0000-000000000000").with(APPROVER)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"action": "REJECT", "comment": " ", "version": 0}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("COMMENT_REQUIRED"));
     }
 
     @Test

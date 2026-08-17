@@ -1,0 +1,11 @@
+# Required environment variables, e.g. ENTRA_ISSUER=https://login.microsoftonline.com/<tenant-id>/v2.0
+entra:
+  issuer: ${ENTRA_ISSUER}
+  audience: ${ENTRA_AUDIENCE}
+
+# API docs are only public in the demo profile; here they are switched off entirely.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -106,7 +106,7 @@ class LoanApplicationServiceTest {
     void unknownApplicationIsNotFound() {
         when(applications.findById(ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.get(ID))
+        assertThatThrownBy(() -> service.get(ID, CLERK))
                 .isInstanceOfSatisfying(BusinessException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.NOT_FOUND));
     }
 
