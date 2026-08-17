@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-loan-application
+      author: farid.zaid
+      changes:
+        - createSequence:
+            sequenceName: loan_application_number_seq
+            startValue: 1
+            incrementBy: 1
+        - createTable:
+            tableName: loan_application
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_loan_application
+              - column:
+                  name: application_number
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_loan_application_number
+              - column:
+                  name: applicant_name
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: term_months
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: purpose
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_by
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+        # Check constraints are not available as a YAML change type in Liquibase OSS.
+        - sql:
+            sql: >
+              ALTER TABLE loan_application
+                ADD CONSTRAINT ck_loan_application_applicant_name CHECK (char_length(applicant_name) BETWEEN 2 AND 120),
+                ADD CONSTRAINT ck_loan_application_amount CHECK (amount BETWEEN 1000.00 AND 1000000.00),
+                ADD CONSTRAINT ck_loan_application_term CHECK (term_months BETWEEN 6 AND 360),
+                ADD CONSTRAINT ck_loan_application_purpose CHECK (purpose IN ('REAL_ESTATE', 'VEHICLE', 'WORKING_CAPITAL', 'OTHER')),
+                ADD CONSTRAINT ck_loan_application_status CHECK (status IN ('DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'REJECTED'))
+      rollback:
+        - dropTable:
+            tableName: loan_application
+        - dropSequence:
+            sequenceName: loan_application_number_seq

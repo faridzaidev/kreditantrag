@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-indexes
+      author: farid.zaid
+      changes:
+        # Supports the list: filter by status, newest first.
+        - createIndex:
+            indexName: ix_loan_application_status_created_at
+            tableName: loan_application
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: created_at
+        # Supports loading the history of one application in order.
+        - createIndex:
+            indexName: ix_status_history_application_changed_at
+            tableName: status_history
+            columns:
+              - column:
+                  name: loan_application_id
+              - column:
+                  name: changed_at
+      rollback:
+        - dropIndex:
+            indexName: ix_status_history_application_changed_at
+            tableName: status_history
+        - dropIndex:
+            indexName: ix_loan_application_status_created_at
+            tableName: loan_application

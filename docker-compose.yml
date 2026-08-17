@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: kreditantrag
+      POSTGRES_USER: kreditantrag
+      POSTGRES_PASSWORD: kreditantrag
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kreditantrag -d kreditantrag"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

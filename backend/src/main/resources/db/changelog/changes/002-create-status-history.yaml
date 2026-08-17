@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-status-history
+      author: farid.zaid
+      changes:
+        - createTable:
+            tableName: status_history
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_status_history
+              - column:
+                  name: loan_application_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_status_history_loan_application
+                    references: loan_application(id)
+              - column:
+                  name: from_status
+                  type: varchar(20)
+              - column:
+                  name: to_status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_by
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: comment
+                  type: varchar(500)
+      rollback:
+        - dropTable:
+            tableName: status_history

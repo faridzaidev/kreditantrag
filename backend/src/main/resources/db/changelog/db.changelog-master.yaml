@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-loan-application.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-status-history.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-add-indexes.yaml
+      relativeToChangelogFile: true

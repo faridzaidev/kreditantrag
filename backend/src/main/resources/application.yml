@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: kreditantrag
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/kreditantrag}
+    username: ${DB_USERNAME:kreditantrag}
+    password: ${DB_PASSWORD:kreditantrag}
+  jpa:
+    # Liquibase owns the schema; Hibernate only checks that the entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    # Without any context Liquibase would run every changeset, including the demo data.
+    # "schema" is not used by any changeset; it only switches context filtering on.
+    contexts: schema
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
