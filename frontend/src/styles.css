@@ -65,7 +65,7 @@ main {
   margin: 3rem auto;
 }
 
-.login h2 {
+.card > h2 {
   margin-bottom: 1rem;
 }
 

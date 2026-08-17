@@ -111,7 +111,7 @@ describe('LoanApplicationDetail', () => {
     http.expectOne(`${BASE}/history`).flush([]);
   });
 
-  it('offers to reload when someone else changed the application', async () => {
+  it('offers to reload when someone else changed the application and refreshes the list', async () => {
     await load(application({ allowedActions: ['APPROVE', 'REJECT'] }));
 
     clickButton('Genehmigen');
@@ -123,8 +123,12 @@ describe('LoanApplicationDetail', () => {
     const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')!;
     expect(alert.textContent).toContain('inzwischen von jemand anderem geändert');
 
+    const changed = vi.fn();
+    fixture.componentInstance.changed.subscribe(changed);
     clickButton('Neu laden');
     http.expectOne(BASE).flush(application({ status: 'APPROVED', version: 3 }));
     http.expectOne(`${BASE}/history`).flush([]);
+
+    expect(changed).toHaveBeenCalledOnce();
   });
 });

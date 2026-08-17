@@ -48,8 +48,9 @@ export class LoanApplicationDetail {
     });
   }
 
+  /** After a stale-version error the list is outdated too, so it is told to refresh. */
   protected reload(): void {
-    this.load(this.id());
+    this.load(this.id(), true);
   }
 
   protected startAction(action: WorkflowAction): void {
@@ -95,7 +96,7 @@ export class LoanApplicationDetail {
     });
   }
 
-  private load(id: string): void {
+  private load(id: string, notifyChanged = false): void {
     this.loading.set(true);
     this.error.set(null);
     this.cancelReject();
@@ -104,6 +105,9 @@ export class LoanApplicationDetail {
         this.application.set(application);
         this.history.set(history);
         this.loading.set(false);
+        if (notifyChanged) {
+          this.changed.emit(application);
+        }
       },
       error: (error: unknown) => {
         this.application.set(null);
