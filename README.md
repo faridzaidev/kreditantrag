@@ -1,6 +1,6 @@
 # Kreditantrag-Service
 
-[![CI](https://github.com/GITHUB-USER/kreditantrag/actions/workflows/ci.yml/badge.svg)](https://github.com/GITHUB-USER/kreditantrag/actions/workflows/ci.yml)
+[![CI](https://github.com/faridzaidev/kreditantrag/actions/workflows/ci.yml/badge.svg)](https://github.com/faridzaidev/kreditantrag/actions/workflows/ci.yml)
 
 > **Demo-Projekt mit fiktiven Daten.** Alle Namen, Beträge und Benutzer sind erfunden. Es gibt keinen Bezug zu einer realen Bank.
 
